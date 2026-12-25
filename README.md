@@ -20,3 +20,7 @@ Keep screenshot files in an `images/` folder beside these files. Only enabled en
 ## Skid Pan demo
 
 The top-down 3D driving sandbox lives in `skid-pan.html`. Rendering and controls are in `skid-pan.js`; the planar rear-wheel-drive model and swappable lateral tyre curves are in `skid-pan-physics.js`. The current Pacejka option is a simplified Magic Formula curve intended as a starting point for later load sensitivity, combined slip, and suspension work.
+
+## Reusable vehicle physics
+
+`vehicle-physics.js` is a dependency-free component model used by `highway-drive.html`. It publishes `window.HighwayVehiclePhysics` with `Engine`, `TorqueCurve`, `Gearbox`, `Suspension`, `Damper`, `Tyre`, `Brake`, `BoxCollider`, and `Vehicle` classes. Load it before a scene adapter, then construct `Vehicle` with SI-unit dimensions and tunable components. Call `vehicle.step(dt, { throttle, brake, steer })`; it returns chassis position, speed, engine RPM, gear and interpolated steer angle, and `vehicle.wheels` contains four independent suspension, tyre, brake and wheel spin states. Current defaults match the highway car: 1,450 kg, 2.64 m wheelbase, 1.96 m track, and 0.65 m ride height.

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#170f32"><meta name="description" content="A sunset highway driving demo.">
+  <title>Sunset Run — DJHDEV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="highway-drive.css?v=20261209-1">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="vehicle-physics.js?v=20261209-1" defer></script>
+  <script src="highway-drive.js?v=20261209-1" defer></script>
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="index.html">DJH<span>DEV</span></a><a class="back-link" href="index.html#catalog">← All demos</a><span class="top-label">SUNSET RUN · HIGHWAY 01</span></header>
+  <main class="shell"><section class="intro"><div><p class="eyebrow">A NIGHT DRIVE · PROCEDURAL HIGHWAY</p><h1>Chase the <span>sunset.</span></h1><p class="intro-copy">Settle into the right lane and cruise through the last light of the day.</p></div><div class="run-status"><i></i><span id="status">READY TO DRIVE</span></div></section>
+    <section class="drive-layout" aria-label="Highway driving demo"><div class="viewport-wrap"><div id="viewport" class="viewport"><div class="viewport-hud"><span><i class="live-dot"></i> LIVE DRIVE</span><span id="modeName">COASTAL HIGHWAY · DUSK</span></div><div class="speed-readout"><strong id="speed">000</strong><span>KM/H</span></div><div id="loading" class="loading">BUILDING THE HIGHWAY…</div><div id="error" class="error" hidden>Three.js could not start. Check your connection and reload.</div><div class="music"><div class="music-label"><span>NOW PLAYING</span><b>Sunset soundtrack</b></div><iframe title="YouTube music player" width="200" height="200" src="https://www.youtube-nocookie.com/embed/RRXjuuTTthw?autoplay=1&mute=1&loop=1&playlist=RRXjuuTTthw&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><small>Muted autoplay · tap to unmute</small></div><pre id="physicsDebug" class="physics-debug" hidden></pre><div class="touch-controls" aria-label="Touch driving controls"><div class="stick" data-stick="steer" role="application" aria-label="Steering stick"><span class="stick-label">STEER</span><i></i></div><div class="stick" data-stick="drive" role="application" aria-label="Throttle, brake and reverse stick"><span class="stick-label">DRIVE</span><i></i></div></div></div><div class="viewport-footer"><span>A / D OR ← / → <b>STEER</b></span><span>W / ↑ <b>ACCELERATE</b></span><span>S / ↓ <b>BRAKE / REVERSE</b></span><span>R <b>RESET</b></span></div></div>
+      <aside class="telemetry"><p class="eyebrow">DRIVER DISPLAY</p><div class="big-speed"><strong id="speedLarge">000</strong><span>KM/H</span></div><div class="metric"><span>GEAR</span><b id="gearReadout">N</b></div><div class="metric"><span>ENGINE</span><b id="rpmReadout">0850 RPM</b></div><div class="metric"><span>STEERING</span><b id="steerReadout">CENTRE</b></div><div class="metric"><span>ROAD</span><b>DRY ASPHALT</b></div><div class="mini-note"><i>✦</i><p><b>Physics test</b><br>Skidpan uses the same wheel physics, with no side walls.</p></div><button id="modeToggle" class="reset" type="button">SWITCH TO SKIDPAN</button><button id="cameraToggle" class="reset" type="button" aria-pressed="false">FIXED CAMERA: OFF</button><button id="driveToggle" class="reset" type="button">DRIVE: RWD</button><button id="handbrake" class="reset" type="button" aria-pressed="false">HANDBRAKE · OFF (SPACE)</button><button id="debugToggle" class="reset" type="button">SHOW COMPONENT STATES</button><button id="reset" class="reset" type="button">↻ &nbsp; RESET DRIVE</button></aside>
+    </section><footer>PROCEDURAL ROAD · LOW POLY SCENERY <span>AN EXPERIMENT BY DJHDEV · FASTBACK MODEL WITH FOUR ANIMATED WHEELS</span></footer>
+  </main>
+</body></html>

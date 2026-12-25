@@ -71,6 +71,19 @@ window.DJHDEV_CATALOG = [
     image: 'images/borough-run-launcher.jpg'
   },
   {
+    id: 'sunset-run',
+    title: 'Sunset Run',
+    subtitle: 'A procedural dusk highway drive',
+    description: 'Cruise a palm-lined highway at sunset in a black muscle car, with glowing lamps and a soundtrack along for the ride.',
+    category: 'Games',
+    href: 'highway-drive.html',
+    enabled: true,
+    featured: false,
+    badge: 'NEW DEMO',
+    meta: 'Driving · Endless highway',
+    art: 'skidpan',
+    image: ''
+  },  {
     id: 'skid-pan',
     title: 'Skid Pan',
     subtitle: 'A top-down drift driving sandbox',

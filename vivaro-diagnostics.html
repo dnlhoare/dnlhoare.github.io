@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101513" />
+  <meta name="description" content="Browse dashboard warnings, diagnostic trouble codes, and likely causes for the Vivaro B, Trafic III, and Talento." />
+  <title>Vivaro B Diagnostics | DJHDEV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="vivaro-diagnostics.css" />
+  <script src="vivaro-diagnostics.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="DJHDEV main page">DJH<span>DEV</span></a>
+    <nav aria-label="Main navigation"><a href="index.html">← Main page</a></nav>
+    <span class="platform-tag">VIVARO B · 2015–2019</span>
+  </header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">FIELD DIAGNOSTICS · R9M 1.6 dCi / CDTi</p>
+      <h1>What’s the warning?</h1>
+      <p>Choose the dashboard message or warning light to see linked codes, then open a code to review likely causes and checks.</p>
+      <p class="twins">Also covers Renault Trafic III and Fiat Talento platform twins.</p>
+    </section>
+    <section class="browser" aria-label="Diagnostic browser">
+      <div class="picker-panel">
+        <div class="section-head"><div><span class="step">01</span><h2>Dashboard warning</h2></div><label class="search"><span aria-hidden="true">⌕</span><input id="warningSearch" type="search" placeholder="Filter warnings" autocomplete="off" /></label></div>
+        <div id="warningList" class="warning-list" role="listbox" aria-label="Dashboard warnings" aria-live="polite"></div>
+      </div>
+      <div class="detail-panel" aria-live="polite">
+        <div id="emptyState" class="empty-state"><span class="empty-icon">!</span><h2>Select a warning</h2><p>Choose an item on the left to browse its diagnostic codes.</p></div>
+        <div id="warningDetail" hidden>
+          <div class="detail-title"><div><p class="section-kicker">SELECTED WARNING</p><h2 id="warningName"></h2></div><span id="severityBadge" class="severity"></span></div>
+          <div id="warningIcons" class="icon-tags"></div>
+          <p id="warningImpact" class="impact"></p>
+          <div class="code-heading"><div><span class="step">02</span><h3>Linked diagnostic codes</h3></div><label class="search code-search"><span aria-hidden="true">⌕</span><input id="codeSearch" type="search" placeholder="Filter codes" autocomplete="off" /></label></div>
+          <p class="hint">Select a code for focused causes, or leave “All codes” selected to see every linked cause.</p>
+          <div id="codeList" class="code-list"></div>
+          <div class="cause-heading"><div><span class="step">03</span><h3>Potential causes</h3></div><span id="causeCount" class="count"></span></div>
+          <div id="causeList" class="cause-list"></div>
+        </div>
+      </div>
+    </section>
+    <p class="disclaimer" id="disclaimer"></p>
+    <div id="loadError" class="load-error" hidden>Diagnostic data could not be loaded. Open this page through the website so the JSON file can be fetched.</div>
+  </main>
+  <footer><a class="brand" href="index.html">DJH<span>DEV</span></a><span>Diagnostic reference · Verify with live data and repair information.</span></footer>
+</body>
+</html>
