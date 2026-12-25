@@ -17,7 +17,7 @@
   function renderWarnings() {
     const query = warningSearch.value.trim().toLowerCase();
     const matches = data.dashboard_errors.filter(item => (item.name + ' ' + item.exact_text_variants.join(' ') + ' ' + item.cluster_icons.join(' ')).toLowerCase().includes(query));
-    warningList.innerHTML = matches.length ? matches.map(item => `<button type="button" class="warning-option" role="option" aria-selected="${item.id === selectedWarning?.id}" data-id="${esc(item.id)}"><strong>${esc(item.name)}</strong><small>${esc(item.exact_text_variants.slice(0,2).join(' · '))}</small></button>`).join('') : '<p class="hint">No warnings match that search.</p>';
+    warningList.innerHTML = matches.length ? matches.map(item => `<button type="button" class="warning-option" role="option" aria-selected="${item.id === selectedWarning?.id}" data-id="${esc(item.id)}"><strong>${esc(item.name)}</strong><small>${esc(item.exact_text_variants.join(' · '))}</small></button>`).join('') : '<p class="hint">No warnings match that search.</p>';
     warningList.querySelectorAll('.warning-option').forEach(button => button.addEventListener('click', () => selectWarning(data.dashboard_errors.find(item => item.id === button.dataset.id))));
   }
 
