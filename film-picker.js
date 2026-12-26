@@ -6,6 +6,7 @@
   const currentYear=new Date().getFullYear();
   const savedPerson=localStorage.getItem('film-picker-person');
   if(savedPerson==='dan'||savedPerson==='wife')$('#personSelect').value=savedPerson;
+  document.body.dataset.person=$('#personSelect').value;
   $('#yearFrom').value=currentYear-2;$('#yearTo').value=currentYear;
   $('#yearFrom').max=currentYear;$('#yearTo').max=currentYear;
 
@@ -38,6 +39,7 @@
   }
   function render(){
     document.body.dataset.person=$('#personSelect').value;
+    $('meta[name="theme-color"]').content=$('#personSelect').value==='wife'?'#180f17':'#0d1219';
     grid.replaceChildren();
     const counts={candidate:0,shortlist:0,watched:0,dismissed:0,both:0,danInterested:0,wifeInterested:0,danPass:0,wifePass:0};
     for(const film of films){if(counts[film.status]!==undefined)counts[film.status]++;if(film.votes?.dan==='interested')counts.danInterested++;if(film.votes?.wife==='interested')counts.wifeInterested++;if(film.votes?.dan==='pass')counts.danPass++;if(film.votes?.wife==='pass')counts.wifePass++;if(film.votes?.dan==='interested'&&film.votes?.wife==='interested')counts.both++;}
