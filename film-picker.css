@@ -6,3 +6,7 @@
 .filters{display:grid;grid-template-columns:auto auto 1fr;align-items:end;gap:22px;margin:15px 0 10px;padding:13px 14px;border:1px solid #303a30;border-radius:7px;background:#161d16}.year-filter,.genre-filters{display:flex;align-items:center;gap:9px}.year-filter>span:first-child,.genre-filters>span{margin-right:2px;color:#95a28f;font:9px 'DM Mono',monospace;letter-spacing:.7px}.year-filter label{display:flex;align-items:center;gap:5px;color:#aeb8ab;font-size:10px}.year-filter input{width:66px;height:30px;padding:0 7px;border:1px solid #414a3f;border-radius:4px;background:#101510;color:#f5f5ed;font:11px 'DM Mono',monospace}.year-dash{color:#778276;font-size:10px}.genre-filters label{display:flex;align-items:center;gap:5px;color:#c0c9bd;font-size:10px;white-space:nowrap}.genre-filters input{accent-color:#b6d58e}.filter-hint{justify-self:end;color:#7e897d;font-size:9px;white-space:nowrap}
 @media(max-width:860px){.filters{grid-template-columns:1fr 1fr}.filter-hint{grid-column:1/-1;justify-self:start}}
 @media(max-width:560px){.filters{grid-template-columns:1fr;gap:12px}.year-filter,.genre-filters{flex-wrap:wrap}.filter-hint{grid-column:auto}.tabs{flex-wrap:wrap}.tab{flex:1 1 auto}}
+/* Personal vote views and the end-of-list discovery action. */
+.tabs{flex-wrap:wrap}
+.more-films{display:flex;justify-content:center;padding:28px 0 5px}
+.more-films[hidden]{display:none}

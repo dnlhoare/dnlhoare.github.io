@@ -157,7 +157,7 @@ export async function onRequestPost({request,env}){
       if(body.vote==='pass')await env.FILM_DB.prepare("UPDATE films SET status='dismissed' WHERE tmdb_id=? AND status IN ('candidate','shortlist')").bind(id).run();
       else {
         const pass=await env.FILM_DB.prepare("SELECT COUNT(*) AS n FROM film_votes WHERE tmdb_id=? AND vote='pass'").bind(id).first();
-        if(!pass?.n)await env.FILM_DB.prepare("UPDATE films SET status='candidate' WHERE tmdb_id=? AND status='dismissed'").bind(id).run();
+        await env.FILM_DB.prepare('UPDATE films SET status=? WHERE tmdb_id=?').bind(pass?.n?'dismissed':'shortlist',id).run();
       }
     }else if(body.action==='status'){
       if(!['candidate','shortlist','watched','dismissed'].includes(body.status))return json({error:'Invalid status.'},400);

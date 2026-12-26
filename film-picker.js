@@ -36,12 +36,22 @@
   }
   function render(){
     grid.replaceChildren();
-    const counts={candidate:0,shortlist:0,watched:0,dismissed:0};for(const film of films)if(counts[film.status]!==undefined)counts[film.status]++;
+    const counts={candidate:0,shortlist:0,watched:0,dismissed:0,both:0,danInterested:0,wifeInterested:0,danPass:0,wifePass:0};
+    for(const film of films){if(counts[film.status]!==undefined)counts[film.status]++;if(film.votes?.dan==='interested')counts.danInterested++;if(film.votes?.wife==='interested')counts.wifeInterested++;if(film.votes?.dan==='pass')counts.danPass++;if(film.votes?.wife==='pass')counts.wifePass++;if(film.votes?.dan==='interested'&&film.votes?.wife==='interested')counts.both++;}
     const candidates=films.filter(film=>film.status==='candidate'&&candidateMatchesFilters(film));
-    $('#candidateCount').textContent=candidates.length;$('#shortlistCount').textContent=counts.shortlist;$('#watchedCount').textContent=counts.watched;$('#passedCount').textContent=counts.dismissed;
+    $('#candidateCount').textContent=candidates.length;$('#shortlistCount').textContent=counts.shortlist;$('#bothCount').textContent=counts.both;$('#danInterestedCount').textContent=counts.danInterested;$('#wifeInterestedCount').textContent=counts.wifeInterested;$('#danPassCount').textContent=counts.danPass;$('#wifePassCount').textContent=counts.wifePass;$('#watchedCount').textContent=counts.watched;
     document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===filter));
-    const visible=(filter==='candidate'?candidates:films.filter(film=>film.status===filter)).sort((a,b)=>(b.rank??-1)-(a.rank??-1)||(b.rt_audience_count||0)-(a.rt_audience_count||0));
+    let visible;
+    if(filter==='candidate')visible=candidates;
+    else if(filter==='both')visible=films.filter(film=>film.votes?.dan==='interested'&&film.votes?.wife==='interested');
+    else if(filter==='dan-interested')visible=films.filter(film=>film.votes?.dan==='interested');
+    else if(filter==='wife-interested')visible=films.filter(film=>film.votes?.wife==='interested');
+    else if(filter==='dan-pass')visible=films.filter(film=>film.votes?.dan==='pass');
+    else if(filter==='wife-pass')visible=films.filter(film=>film.votes?.wife==='pass');
+    else visible=films.filter(film=>film.status===filter);
+    visible.sort((a,b)=>(b.rank??-1)-(a.rank??-1)||(b.rt_audience_count||0)-(a.rt_audience_count||0));
     $('#emptyState').hidden=visible.length>0;
+    $('#moreFilms').hidden=filter!=='candidate'||visible.length===0;
     for(const film of visible){
       const card=template.content.firstElementChild.cloneNode(true), poster=card.querySelector('.poster-image');
       card.querySelector('h2').textContent=film.title;card.querySelector('.film-meta').textContent=meta(film);
@@ -75,11 +85,11 @@
   async function load(){const data=await api();films=data.films||[];$('#loginError').textContent='';showApp();render();}
   async function mutate(body){try{const data=await api('POST',body);if(data.films){films=data.films;render();}}catch(error){message(error.message,true);}}
   function message(text,isError=false){const el=$('#feedback');el.textContent=text;el.classList.toggle('error',isError);}
-  async function scan(){if(busy)return;busy=true;const buttons=[$('#scanButton'),$('#emptyScanButton')];buttons.forEach(button=>{button.disabled=true;button.textContent='Checking…';});message('Checking recent RT streaming releases, then filling with new UK streaming picks…');try{const result=await api('POST',{action:'scan',yearFrom:Number($('#yearFrom').value),yearTo:Number($('#yearTo').value),includeAnimation:$('#includeAnimation').checked,includeDocumentary:$('#includeDocumentary').checked});await load();message(result.updated?`Added ${result.updated} new films${result.rtPriority?`, including ${result.rtPriority} prioritised from RT new streaming releases`:''}.${result.rtUnavailable?` ${result.rtUnavailable} RT checks were unavailable.`:''}`:'No unseen films matched those filters. Try a wider year range or include more genres.');}catch(error){message(error.message,true);}finally{busy=false;$('#scanButton').innerHTML='<span aria-hidden="true">↻</span> Refresh picks';$('#scanButton').disabled=false;$('#emptyScanButton').textContent='Refresh picks ↻';$('#emptyScanButton').disabled=false;}}
+  async function scan(){if(busy)return;busy=true;const buttons=[$('#scanButton'),$('#emptyScanButton'),$('#moreScanButton')];buttons.forEach(button=>{button.disabled=true;button.textContent='Checking…';});message('Checking recent RT streaming releases, then filling with new UK streaming picks…');try{const result=await api('POST',{action:'scan',yearFrom:Number($('#yearFrom').value),yearTo:Number($('#yearTo').value),includeAnimation:$('#includeAnimation').checked,includeDocumentary:$('#includeDocumentary').checked});await load();message(result.updated?`Added ${result.updated} new films${result.rtPriority?`, including ${result.rtPriority} prioritised from RT new streaming releases`:''}.${result.rtUnavailable?` ${result.rtUnavailable} RT checks were unavailable.`:''}`:'No unseen films matched those filters. Try a wider year range or include more genres.');}catch(error){message(error.message,true);}finally{busy=false;$('#scanButton').innerHTML='<span aria-hidden="true">↻</span> Refresh picks';$('#scanButton').disabled=false;$('#emptyScanButton').textContent='Refresh picks ↻';$('#emptyScanButton').disabled=false;$('#moreScanButton').innerHTML='Find more films <span>↓</span>';$('#moreScanButton').disabled=false;}}
 
   $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();sessionStorage.setItem(keyName,$('#accessKey').value);try{await load();}catch(error){$('#loginError').textContent=error.message;}});
   $('#lockButton').addEventListener('click',()=>{sessionStorage.removeItem(keyName);films=[];showLogin();});
-  $('#scanButton').addEventListener('click',scan);$('#emptyScanButton').addEventListener('click',scan);
+  $('#scanButton').addEventListener('click',scan);$('#emptyScanButton').addEventListener('click',scan);$('#moreScanButton').addEventListener('click',scan);
   $('#personSelect').addEventListener('change',render);
   ['#yearFrom','#yearTo','#includeAnimation','#includeDocumentary'].forEach(selector=>$(selector).addEventListener('change',()=>{if(filter==='candidate')render();}));
   document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{filter=tab.dataset.filter;render();}));
