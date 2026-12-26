@@ -9,7 +9,9 @@ function rtData(html){
   const afterAudience=audienceAt>=0?text.slice(audienceAt,audienceAt+180):'';
   const countMatch=afterAudience.match(/([\d,]+\+?\s*(?:k\+?)?)\s*(?:Verified\s+)?Ratings?/i);
   const parsed=parseCount(countMatch?.[1]);
-  return {audience:audience?Number(audience[1]):null,critic:critic?Number(critic[1]):null,count:parsed.count,countEstimated:parsed.estimated};
+  const duration=text.match(/\bRuntime\s+(?:(\d+)\s*h(?:ours?)?\s*(?:(\d+)\s*m(?:in(?:utes?)?)?)?|(\d+)\s*m(?:in(?:utes?)?)?)/i);
+  const runtime=duration?(Number(duration[1]||0)*60+Number(duration[2]||duration[3]||0)):null;
+  return {audience:audience?Number(audience[1]):null,critic:critic?Number(critic[1]):null,count:parsed.count,countEstimated:parsed.estimated,runtime};
 }
 function titleSlug(title,year){return `${title} ${year||''}`.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
 const genreNames={28:'Action',12:'Adventure',16:'Animation',35:'Comedy',80:'Crime',99:'Documentary',18:'Drama',10751:'Family',14:'Fantasy',36:'History',27:'Horror',10402:'Music',9648:'Mystery',10749:'Romance',878:'Science Fiction',10770:'TV Movie',53:'Thriller',10752:'War',37:'Western'};
@@ -88,13 +90,17 @@ async function list(db){
 }
 async function scan(env,body={}){
   const options=scanOptions(body),knownRows=await env.FILM_DB.prepare('SELECT tmdb_id FROM films').all();
+  const missingRuntime=await env.FILM_DB.prepare('SELECT tmdb_id,rt_url FROM films WHERE runtime IS NULL AND rt_url IS NOT NULL LIMIT 2').all();
+  for(const film of missingRuntime.results){
+    try{const runtimeData=await rtPage(new URL(film.rt_url).pathname);if(runtimeData.runtime)await env.FILM_DB.prepare('UPDATE films SET runtime=? WHERE tmdb_id=?').bind(runtimeData.runtime,film.tmdb_id).run();}catch{}
+  }
   const known=new Set(knownRows.results.map(row=>Number(row.tmdb_id))),selected=[],selectedIds=new Set();let rtUnavailable=0,rtPriority=0;
   const push=async(movie,providers,rt,priority=false)=>{
     if(!movie||known.has(Number(movie.id))||selectedIds.has(Number(movie.id)))return false;
     selectedIds.add(Number(movie.id));selected.push({movie,providers,rt});if(priority)rtPriority++;return true;
   };
   try{
-    const recent=(await recentRtMovies()).slice(0,6);
+    const recent=(await recentRtMovies()).slice(0,3);
     for(const entry of recent){
       if(rtPriority>=4||selected.length>=10)break;
       try{
@@ -111,7 +117,7 @@ async function scan(env,body={}){
   const base='/discover/movie?language=en-GB&region=GB&watch_region=GB&with_watch_monetization_types=flatrate&sort_by=primary_release_date.desc&vote_count.gte=100';
   const today=new Date().toISOString().slice(0,10),endDate=options.to===new Date().getUTCFullYear()?today:`${options.to}-12-31`;
   const query=`&primary_release_date.gte=${options.from}-01-01&primary_release_date.lte=${endDate}${options.excluded.length?`&without_genres=${options.excluded.join(',')}`:''}`;
-  for(let page=1;selected.length<10&&page<=8;page++){
+  for(let page=1;selected.length<10&&page<=6;page++){
     const data=await tmdb(`${base}${query}&page=${page}`,env);
     for(const movie of data.results||[]){
       if(selected.length>=10)break;
@@ -131,7 +137,7 @@ async function scan(env,body={}){
     await env.FILM_DB.prepare(`INSERT INTO films (tmdb_id,title,release_year,overview,poster_path,runtime,genres,providers,tmdb_score,tmdb_votes,rt_url,rt_audience_score,rt_audience_count,rt_count_estimated,rt_critic_score,refreshed_at)
       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,CURRENT_TIMESTAMP)
       ON CONFLICT(tmdb_id) DO UPDATE SET title=excluded.title,release_year=excluded.release_year,overview=excluded.overview,poster_path=excluded.poster_path,runtime=excluded.runtime,genres=excluded.genres,providers=excluded.providers,tmdb_score=excluded.tmdb_score,tmdb_votes=excluded.tmdb_votes,rt_url=COALESCE(excluded.rt_url,films.rt_url),rt_audience_score=COALESCE(excluded.rt_audience_score,films.rt_audience_score),rt_audience_count=COALESCE(excluded.rt_audience_count,films.rt_audience_count),rt_count_estimated=CASE WHEN excluded.rt_audience_count IS NULL THEN films.rt_count_estimated ELSE excluded.rt_count_estimated END,rt_critic_score=COALESCE(excluded.rt_critic_score,films.rt_critic_score),refreshed_at=CURRENT_TIMESTAMP`)
-      .bind(movie.id,movie.title,Number((movie.release_date||'').slice(0,4))||null,movie.overview||'',movie.poster_path,null,JSON.stringify(genres),JSON.stringify(providers),movie.vote_average,movie.vote_count,rt.url,rt.audience,rt.count,rt.countEstimated?1:0,rt.critic).run();updated++;
+      .bind(movie.id,movie.title,Number((movie.release_date||'').slice(0,4))||null,movie.overview||'',movie.poster_path,rt.runtime||null,JSON.stringify(genres),JSON.stringify(providers),movie.vote_average,movie.vote_count,rt.url,rt.audience,rt.count,rt.countEstimated?1:0,rt.critic).run();updated++;
   }
   return {updated,rtUnavailable,rtPriority};
 }

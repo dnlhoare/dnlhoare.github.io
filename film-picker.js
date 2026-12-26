@@ -60,7 +60,7 @@
       card.querySelector('.tmdb-score small').textContent=`${Number(film.tmdb_votes||0).toLocaleString()} votes`;
       card.querySelectorAll('.vote-line button').forEach(button=>{button.classList.toggle('selected',film.votes?.[button.dataset.person]===button.dataset.vote);button.disabled=button.dataset.person!==$('#personSelect').value;});
       const statusButton=card.querySelector('[data-action="shortlist"]');
-      statusButton.textContent=film.status==='shortlist'?'Move to Discover':film.status==='dismissed'?'Return to Discover':'Add to Watch next';
+      statusButton.textContent=film.status==='shortlist'?'Move to Discover':film.status==='dismissed'?'Return to Discover':'Mark interested';
       statusButton.dataset.action=film.status==='shortlist'||film.status==='dismissed'?'candidate':'shortlist';
       const watched=card.querySelector('.watched-action');watched.hidden=film.status==='watched';
       const link=card.querySelector('.rt-link');if(film.rt_url){link.href=film.rt_url;}else{link.hidden=true;}
