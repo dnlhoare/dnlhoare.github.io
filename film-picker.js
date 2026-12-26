@@ -3,6 +3,9 @@
   const $=selector=>document.querySelector(selector);
   const grid=$('#filmGrid'), template=$('#filmTemplate');
   let films=[], filter='candidate', busy=false;
+  const currentYear=new Date().getFullYear();
+  $('#yearFrom').value=currentYear-2;$('#yearTo').value=currentYear;
+  $('#yearFrom').max=currentYear;$('#yearTo').max=currentYear;
 
   function token(){return sessionStorage.getItem(keyName)||'';}
   async function api(method='GET',body){
@@ -21,15 +24,23 @@
   }
   function formatCount(film){
     if(film.rt_audience_count==null)return 'Count unavailable';
-    return `${Number(film.rt_audience_count).toLocaleString()}${film.rt_count_estimated?' +':''} audience ratings`;
+    return `${Number(film.rt_audience_count).toLocaleString()}${film.rt_count_estimated?'+':''} audience ratings`;
   }
   function meta(film){return [film.release_year,film.runtime?`${film.runtime} min`:null,(film.genres||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ')||'Film';}
+  function candidateMatchesFilters(film){
+    let from=Number($('#yearFrom').value)||1900,to=Number($('#yearTo').value)||currentYear;if(from>to)[from,to]=[to,from];
+    if(!film.release_year||film.release_year<from||film.release_year>to)return false;
+    if(!$('#includeAnimation').checked&&(film.genres||[]).includes('Animation'))return false;
+    if(!$('#includeDocumentary').checked&&(film.genres||[]).includes('Documentary'))return false;
+    return true;
+  }
   function render(){
     grid.replaceChildren();
-    const counts={candidate:0,shortlist:0,watched:0};for(const film of films)if(counts[film.status]!==undefined)counts[film.status]++;
-    $('#candidateCount').textContent=counts.candidate;$('#shortlistCount').textContent=counts.shortlist;$('#watchedCount').textContent=counts.watched;
+    const counts={candidate:0,shortlist:0,watched:0,dismissed:0};for(const film of films)if(counts[film.status]!==undefined)counts[film.status]++;
+    const candidates=films.filter(film=>film.status==='candidate'&&candidateMatchesFilters(film));
+    $('#candidateCount').textContent=candidates.length;$('#shortlistCount').textContent=counts.shortlist;$('#watchedCount').textContent=counts.watched;$('#passedCount').textContent=counts.dismissed;
     document.querySelectorAll('.tab').forEach(tab=>tab.classList.toggle('active',tab.dataset.filter===filter));
-    const visible=films.filter(film=>film.status===filter).sort((a,b)=>(b.rank??-1)-(a.rank??-1)||(b.rt_audience_count||0)-(a.rt_audience_count||0));
+    const visible=(filter==='candidate'?candidates:films.filter(film=>film.status===filter)).sort((a,b)=>(b.rank??-1)-(a.rank??-1)||(b.rt_audience_count||0)-(a.rt_audience_count||0));
     $('#emptyState').hidden=visible.length>0;
     for(const film of visible){
       const card=template.content.firstElementChild.cloneNode(true), poster=card.querySelector('.poster-image');
@@ -47,14 +58,11 @@
       card.querySelector('.critic-score strong').textContent=film.rt_critic_score==null?'—':`${film.rt_critic_score}%`;
       card.querySelector('.tmdb-score strong').textContent=film.tmdb_score==null?'—':`${Math.round(film.tmdb_score*10)}%`;
       card.querySelector('.tmdb-score small').textContent=`${Number(film.tmdb_votes||0).toLocaleString()} votes`;
-      card.querySelectorAll('.vote-line button').forEach(button=>button.classList.toggle('selected',film.votes?.[button.dataset.person]===button.dataset.vote));
+      card.querySelectorAll('.vote-line button').forEach(button=>{button.classList.toggle('selected',film.votes?.[button.dataset.person]===button.dataset.vote);button.disabled=button.dataset.person!==$('#personSelect').value;});
       const statusButton=card.querySelector('[data-action="shortlist"]');
-      statusButton.textContent=film.status==='shortlist'?'Move to Discover':'Add to Watch next';
-      statusButton.dataset.action=film.status==='shortlist'?'candidate':'shortlist';
+      statusButton.textContent=film.status==='shortlist'?'Move to Discover':film.status==='dismissed'?'Return to Discover':'Add to Watch next';
+      statusButton.dataset.action=film.status==='shortlist'||film.status==='dismissed'?'candidate':'shortlist';
       const watched=card.querySelector('.watched-action');watched.hidden=film.status==='watched';
-      if(film.status==='watched'){
-        const restore=document.createElement('button');restore.className='list-action';restore.dataset.action='shortlist';restore.textContent='Add back to Watch next';card.querySelector('.card-tools').prepend(restore);
-      }
       const link=card.querySelector('.rt-link');if(film.rt_url){link.href=film.rt_url;}else{link.hidden=true;}
       card.querySelectorAll('.vote-line button').forEach(button=>button.addEventListener('click',()=>mutate({action:'vote',tmdbId:film.tmdb_id,person:button.dataset.person,vote:button.dataset.vote})));
       card.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>mutate({action:'status',tmdbId:film.tmdb_id,status:button.dataset.action})));
@@ -64,14 +72,16 @@
     const latest=films.map(f=>f.refreshed_at).filter(Boolean).sort().at(-1);
     $('#syncLabel').textContent=latest?`Scores checked ${new Date(latest.replace(' ','T')+'Z').toLocaleString([], {dateStyle:'medium',timeStyle:'short'})}`:'No refresh yet';
   }
-  async function load(){const data=await api();films=data.films||[];showApp();render();}
+  async function load(){const data=await api();films=data.films||[];$('#loginError').textContent='';showApp();render();}
   async function mutate(body){try{const data=await api('POST',body);if(data.films){films=data.films;render();}}catch(error){message(error.message,true);}}
   function message(text,isError=false){const el=$('#feedback');el.textContent=text;el.classList.toggle('error',isError);}
-  async function scan(){if(busy)return;busy=true;const buttons=[$('#scanButton'),$('#emptyScanButton')];buttons.forEach(button=>{button.disabled=true;button.textContent='Checking…';});message('Searching UK streaming picks and checking Rotten Tomatoes…');try{const result=await api('POST',{action:'scan'});await load();message(`${result.updated} films refreshed.${result.rtUnavailable?` RT could not be checked for ${result.rtUnavailable}.`:''}`);}catch(error){message(error.message,true);}finally{busy=false;$('#scanButton').innerHTML='<span aria-hidden="true">↻</span> Refresh picks';$('#scanButton').disabled=false;$('#emptyScanButton').textContent='Refresh picks ↻';$('#emptyScanButton').disabled=false;}}
+  async function scan(){if(busy)return;busy=true;const buttons=[$('#scanButton'),$('#emptyScanButton')];buttons.forEach(button=>{button.disabled=true;button.textContent='Checking…';});message('Checking recent RT streaming releases, then filling with new UK streaming picks…');try{const result=await api('POST',{action:'scan',yearFrom:Number($('#yearFrom').value),yearTo:Number($('#yearTo').value),includeAnimation:$('#includeAnimation').checked,includeDocumentary:$('#includeDocumentary').checked});await load();message(result.updated?`Added ${result.updated} new films${result.rtPriority?`, including ${result.rtPriority} prioritised from RT new streaming releases`:''}.${result.rtUnavailable?` ${result.rtUnavailable} RT checks were unavailable.`:''}`:'No unseen films matched those filters. Try a wider year range or include more genres.');}catch(error){message(error.message,true);}finally{busy=false;$('#scanButton').innerHTML='<span aria-hidden="true">↻</span> Refresh picks';$('#scanButton').disabled=false;$('#emptyScanButton').textContent='Refresh picks ↻';$('#emptyScanButton').disabled=false;}}
 
   $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();sessionStorage.setItem(keyName,$('#accessKey').value);try{await load();}catch(error){$('#loginError').textContent=error.message;}});
   $('#lockButton').addEventListener('click',()=>{sessionStorage.removeItem(keyName);films=[];showLogin();});
   $('#scanButton').addEventListener('click',scan);$('#emptyScanButton').addEventListener('click',scan);
+  $('#personSelect').addEventListener('change',render);
+  ['#yearFrom','#yearTo','#includeAnimation','#includeDocumentary'].forEach(selector=>$(selector).addEventListener('change',()=>{if(filter==='candidate')render();}));
   document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{filter=tab.dataset.filter;render();}));
   if(token())load().catch(error=>{if(error.message!=='Access denied.')showLogin(error.message);});
 })();

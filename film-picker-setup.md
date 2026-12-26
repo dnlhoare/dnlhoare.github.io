@@ -11,7 +11,7 @@
    - `FILM_APP_KEY`: a long random shared key for the two of you.
 4. Deploy the site and open `/film-picker.html`. Enter the shared key in each browser session.
 
-The **Refresh picks** button is the only thing that runs discovery. Each click asks TMDB for UK subscription-streaming films, fetches details and provider names, checks up to ten Rotten Tomatoes title pages, and updates the shared D1 list. It does not run on a timer. The function makes outbound requests from Cloudflare after your browser sends the click; it does not run a crawler on your home PC.
+The **Refresh picks** button is the only thing that runs discovery. Each click checks recent Rotten Tomatoes at-home releases first, then fills up to ten new titles using TMDB's UK streaming availability. It does not repeat films already in the shared list, including passed films. Year and genre filters apply to both discovery sources; animation and documentaries are excluded by default. The function makes outbound requests from Cloudflare after your browser sends the click; it does not run a crawler on your home PC.
 
 The page uses TMDB for discovery, images and availability. Include the required TMDB attribution when using the tool: “This product uses the TMDB API but is not endorsed or certified by TMDB.”
 
