@@ -4,6 +4,8 @@
   const grid=$('#filmGrid'), template=$('#filmTemplate');
   let films=[], filter='candidate', busy=false;
   const currentYear=new Date().getFullYear();
+  const savedPerson=localStorage.getItem('film-picker-person');
+  if(savedPerson==='dan'||savedPerson==='wife')$('#personSelect').value=savedPerson;
   $('#yearFrom').value=currentYear-2;$('#yearTo').value=currentYear;
   $('#yearFrom').max=currentYear;$('#yearTo').max=currentYear;
 
@@ -35,6 +37,7 @@
     return true;
   }
   function render(){
+    document.body.dataset.person=$('#personSelect').value;
     grid.replaceChildren();
     const counts={candidate:0,shortlist:0,watched:0,dismissed:0,both:0,danInterested:0,wifeInterested:0,danPass:0,wifePass:0};
     for(const film of films){if(counts[film.status]!==undefined)counts[film.status]++;if(film.votes?.dan==='interested')counts.danInterested++;if(film.votes?.wife==='interested')counts.wifeInterested++;if(film.votes?.dan==='pass')counts.danPass++;if(film.votes?.wife==='pass')counts.wifePass++;if(film.votes?.dan==='interested'&&film.votes?.wife==='interested')counts.both++;}
@@ -90,7 +93,7 @@
   $('#loginForm').addEventListener('submit',async event=>{event.preventDefault();sessionStorage.setItem(keyName,$('#accessKey').value);try{await load();}catch(error){$('#loginError').textContent=error.message;}});
   $('#lockButton').addEventListener('click',()=>{sessionStorage.removeItem(keyName);films=[];showLogin();});
   $('#scanButton').addEventListener('click',scan);$('#emptyScanButton').addEventListener('click',scan);$('#moreScanButton').addEventListener('click',scan);
-  $('#personSelect').addEventListener('change',render);
+  $('#personSelect').addEventListener('change',()=>{localStorage.setItem('film-picker-person',$('#personSelect').value);render();});
   ['#yearFrom','#yearTo','#includeAnimation','#includeDocumentary'].forEach(selector=>$(selector).addEventListener('change',()=>{if(filter==='candidate')render();}));
   document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{filter=tab.dataset.filter;render();}));
   if(token())load().catch(error=>{if(error.message!=='Access denied.')showLogin(error.message);});

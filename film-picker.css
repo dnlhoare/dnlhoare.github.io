@@ -10,3 +10,7 @@
 .tabs{flex-wrap:wrap}
 .more-films{display:flex;justify-content:center;padding:28px 0 5px}
 .more-films[hidden]{display:none}
+.vote-line button.selected[data-person="dan"]{border-color:#5ea9d7;background:#203f53;color:#c8eaff}
+.vote-line button.selected[data-person="wife"]{border-color:#d77da1;background:#4a2938;color:#ffd5e4}
+body[data-person="dan"]{--green:#8bc5ed;--lime:#b9e1ff}
+body[data-person="wife"]{--green:#e796b5;--lime:#ffd0e0}
